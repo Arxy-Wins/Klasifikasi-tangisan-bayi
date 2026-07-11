@@ -1,38 +1,130 @@
-# Infant Cry Classification — README
+# 👶 Klasifikasi Jenis Tangisan Bayi — Aplikasi Streamlit
 
-Notebook klasifikasi jenis tangisan bayi menggunakan dataset **Donate-a-Cry Corpus** (`infant-cry-audio-corpus`), 5 kelas: `belly_pain`, `burping`, `discomfort`, `hungry`, `tired`.
+Aplikasi berbasis web ini digunakan untuk mendeteksi penyebab bayi menangis dari berbagai format rekaman suara (seperti `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a`, dan lainnya). Proyek ini memanfaatkan model **Machine Learning (ML)** dan **Deep Learning (DL)** yang dilatih menggunakan dataset **Donate-a-Cry Corpus**.
 
-## Cara Menjalankan
+Aplikasi ini dirancang dengan antarmuka yang ramah pengguna, visualisasi interaktif representasi audio (_waveform_, _Mel Spectrogram_, dan _MFCC_), serta alur pemrosesan sinyal digital (_Digital Signal Processing_ / DSP) yang transparan dan informatif.
 
-1. Upload folder dataset ke Google Drive dengan struktur:
-   ```
-   /content/drive/MyDrive/infant-cry-audio-corpus/
-       belly_pain/*.wav
-       burping/*.wav
-       discomfort/*.wav
-       hungry/*.wav
-       tired/*.wav
-   ```
-2. Buka `infant_cry_classification.ipynb` di Google Colab.
-3. Jalankan cell dari atas ke bawah (Runtime → Run all), mount Drive saat diminta.
+---
 
-## Alur Pipeline
+## 🌟 Fitur Utama
 
+- **10 Pilihan Model Klasifikasi**  
+  Pengguna dapat memilih model berdasarkan algoritma (SVM, Random Forest, CNN, CNN-LSTM), skema fitur (MFCC / MFCC + Pitch / Mel-Spectrogram), serta strategi augmentasi data (dengan atau tanpa augmentasi).
+
+- **Visualisasi Alur Pemrosesan (DSP)**
+  - **Waveform Perbandingan**: Menampilkan sinyal audio sebelum dan sesudah preprocessing (_resampling_, normalisasi amplitudo, dan pemotongan bagian hening).
+  - **Visualisasi Segmentasi**: Menampilkan pembagian audio menjadi segmen berdurasi 2 detik.
+  - **Analisis Mel Spectrogram & MFCC**: Menampilkan representasi _Mel Spectrogram_ dan _Mel-Frequency Cepstral Coefficients_ (MFCC) dari segmen audio yang dipilih secara interaktif.
+
+- **Agregasi Prediksi Segmen**  
+  Setiap segmen berdurasi 2 detik diklasifikasikan secara independen. Nilai probabilitas seluruh segmen kemudian dirata-ratakan untuk menghasilkan prediksi akhir yang lebih stabil.
+
+
+## 📂 Struktur Direktori Proyek
+
+```text
+.
+├── saved_models/
+│   └── saved_models/
+│       ├── metadata.json              # Konfigurasi kelas dan info dataset
+│       ├── traditional/               # File model ML (.joblib) (sudah termasuk Scaler & Encoder)
+│       └── deep_learning/             # File model DL (.keras) & dl_label_encoder.joblib
+├── streamlit/
+│   ├── app.py                     # Entry point aplikasi Streamlit
+│   ├── config.py                  # Konfigurasi audio dan label
+│   ├── preprocessing.py           # Preprocessing dan segmentasi audio
+│   ├── feature_extraction.py      # Ekstraksi fitur audio
+│   ├── model_loader.py            # Pemuatan model
+│   ├── inference.py               # Pipeline inferensi
+│   └── visualization.py           # Visualisasi audio dan hasil prediksi
+├── requirements.txt
+└── README.md
 ```
-Import → Data Cleaning → Data Splitting → Preprocessing → Ekstraksi Fitur
-   → Training Model → Evaluasi Model → Perbandingan
+
+---
+
+## ⚙️ Instalasi
+
+### 1. Prasyarat
+
+Pastikan telah menginstal **Python 3.9** atau versi yang lebih baru.
+
+### 2. Kloning Repositori
+
+```bash
+git clone <url-repositori>
+cd <nama-direktori-proyek>
 ```
 
-## Catatan Teknis Penting
+### 3. Membuat Virtual Environment (Disarankan)
 
-- **Data leakage dicegah**: split train/val/test dilakukan pada level file audio asli, sebelum segmentasi — bukan pada level segmen.
-- **Augmentasi hanya di train set**: validation dan test set selalu berisi data asli (tidak diaugmentasi), agar metrik evaluasi mencerminkan performa dunia nyata.
-- **Segmentasi 2 detik**: audio >2 detik dipecah jadi beberapa segmen non-overlap; audio <2 detik di-zero-pad hingga genap 2 detik.
-- **Metrik evaluasi** memakai macro-average (precision, recall, F1) karena dataset sangat imbalanced — mencegah performa kelas mayoritas (`hungry`) menutupi kegagalan pada kelas minoritas (`burping`).
+```bash
+# Membuat virtual environment
+python -m venv venv
 
-## Struktur File
+# Windows (PowerShell)
+.\venv\Scripts\Activate.ps1
 
+# macOS/Linux
+source venv/bin/activate
 ```
-infant_cry_classification.ipynb   # Notebook utama (seluruh pipeline)
-README.md                          # File ini
+
+### 4. Instal Dependensi
+
+```bash
+pip install -r requirements.txt
 ```
+
+> [!NOTE]
+> `librosa` menggunakan pustaka `soundfile` untuk membaca berbagai format audio. Apabila mengalami kendala saat memuat audio pada Linux atau macOS, pastikan _system library_ `libsndfile` telah terpasang.
+
+---
+
+## 🚀 Menjalankan Aplikasi
+
+Pastikan berada pada direktori utama proyek, kemudian jalankan:
+
+```bash
+streamlit run streamlit/app.py
+```
+
+Browser akan terbuka secara otomatis pada alamat lokal (umumnya `http://localhost:8501`).
+
+---
+
+## 🔍 Alur Prediksi
+
+1. **Upload Audio**  
+   Unggah rekaman tangisan bayi dalam format `.wav`, `.mp3`, `.ogg`, `.flac`, `.m4a`, `.aac`, atau `.wma`.
+
+2. **Preprocessing**  
+   Audio di-_resample_ menjadi **22.050 Hz**, amplitudo dinormalisasi ke rentang **[-1, 1]**, kemudian bagian hening di awal dan akhir dipotong.
+
+3. **Segmentasi**  
+   Audio dibagi menjadi segmen sepanjang **2 detik** tanpa tumpang tindih (_non-overlapping_). Segmen terakhir akan diberi _zero-padding_ apabila durasinya kurang dari 2 detik.
+
+4. **Ekstraksi Fitur**  
+   Untuk Machine Learning tradisional, diekstraksi fitur RMS, ZCR, Spectral Centroid, Spectral Bandwidth, Pitch (algoritma YIN), dan 13 koefisien MFCC. Untuk Deep Learning, audio diekstraksi ke representasi **Mel-Spectrogram 2D**.
+
+5. **Klasifikasi**  
+   Model menghasilkan salah satu dari lima kategori berikut:
+   - 🤕 **Sakit Perut** (`belly_pain`)
+   - 🤰 **Perlu Bersendawa** (`burping`)
+   - 😣 **Tidak Nyaman** (`discomfort`)
+   - 🍼 **Lapar** (`hungry`)
+   - 😴 **Lelah / Mengantuk** (`tired`)
+
+---
+
+## 📊 Detail Model Klasifikasi
+
+Aplikasi mendukung **10 kombinasi model** yang dapat dipilih langsung melalui sidebar.
+
+| Algoritma         | Skema Fitur         | Augmentasi Data |
+| ----------------- | ------------------- | --------------- |
+| **SVM**           | MFCC / MFCC + Pitch | Ya / Tidak      |
+| **Random Forest** | MFCC / MFCC + Pitch | Ya / Tidak      |
+| **CNN**           | Mel-Spectrogram     | Ya / Tidak      |
+| **CNN-LSTM**      | Mel-Spectrogram     | Ya / Tidak      |
+
+Seluruh informasi model dideteksi secara otomatis dari file-file dalam direktori `saved_models/saved_models`.
