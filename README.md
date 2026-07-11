@@ -4,6 +4,8 @@ Aplikasi berbasis web ini digunakan untuk mendeteksi penyebab bayi menangis dari
 
 Aplikasi ini dirancang dengan antarmuka yang ramah pengguna, visualisasi interaktif representasi audio (_waveform_, _Mel Spectrogram_, dan _MFCC_), serta alur pemrosesan sinyal digital (_Digital Signal Processing_ / DSP) yang transparan dan informatif.
 
+**🔗 Link Demo Aplikasi:** [baby-cry-classification.streamlit.app](https://baby-cry-classification.streamlit.app/)
+
 ---
 
 ## 🌟 Fitur Utama
